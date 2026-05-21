@@ -34,6 +34,19 @@ buttons.forEach((button) => {
       return;
     }
 
+    if (value === "%") {
+      if (!display.value || display.value === "Error") return;
+
+      const match = display.value.match(/(\d+(\.\d+)?)$/);
+      if (!match) return;
+
+      const lastNumber = match[1];
+      const percentValue = String(Number(lastNumber) / 100);
+      display.value = display.value.slice(0, -lastNumber.length) + percentValue;
+      justEvaluated = false;
+      return;
+    }
+
     if (display.value === "Error") {
       display.value = "";
     }
