@@ -32,6 +32,26 @@ function applyPercentage(expression) {
   return exp.slice(0, -lastNumber.length) + percentValue;
 }
 
+function normalizePercentageForEval(expression) {
+  const exp = expression.replace(/\s+/g, "");
+  const binaryPercentPattern = /^(-?\d*\.?\d+)([+\-*/])(-?\d*\.?\d+)%$/;
+  const binaryMatch = exp.match(binaryPercentPattern);
+
+  if (binaryMatch) {
+    const left = Number(binaryMatch[1]);
+    const operator = binaryMatch[2];
+    const right = Number(binaryMatch[3]);
+
+    if (operator === "+" || operator === "-") {
+      return `${left}${operator}${(left * right) / 100}`;
+    }
+
+    return `${left}${operator}${right / 100}`;
+  }
+
+  return exp.replace(/(-?\d*\.?\d+)%/g, "($1/100)");
+}
+
 buttons.forEach((button) => {
   button.addEventListener("click", () => {
     const value = button.textContent.trim();
@@ -52,7 +72,8 @@ buttons.forEach((button) => {
       if (!display.value) return;
 
       try {
-        const result = Function(`"use strict"; return (${display.value})`)();
+        const expression = normalizePercentageForEval(display.value);
+        const result = Function(`"use strict"; return (${expression})`)();
         display.value = Number.isFinite(result) ? result : "Error";
       } catch {
         display.value = "Error";
