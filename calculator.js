@@ -5,6 +5,33 @@ let justEvaluated = false;
 
 display.value = "";
 
+function applyPercentage(expression) {
+  const exp = expression.trim();
+  const pattern = /^(-?\d*\.?\d+)([+\-*/])(-?\d*\.?\d+)$/;
+  const parts = exp.match(pattern);
+
+  if (parts) {
+    const left = Number(parts[1]);
+    const operator = parts[2];
+    const right = Number(parts[3]);
+
+    if (!Number.isFinite(left) || !Number.isFinite(right)) return exp;
+
+    if (operator === "+" || operator === "-") {
+      return `${left}${operator}${(left * right) / 100}`;
+    }
+
+    return `${left}${operator}${right / 100}`;
+  }
+
+  const lastNumberMatch = exp.match(/(-?\d*\.?\d+)$/);
+  if (!lastNumberMatch) return exp;
+
+  const lastNumber = lastNumberMatch[1];
+  const percentValue = String(Number(lastNumber) / 100);
+  return exp.slice(0, -lastNumber.length) + percentValue;
+}
+
 buttons.forEach((button) => {
   button.addEventListener("click", () => {
     const value = button.textContent.trim();
@@ -37,12 +64,7 @@ buttons.forEach((button) => {
     if (value === "%") {
       if (!display.value || display.value === "Error") return;
 
-      const match = display.value.match(/(\d+(\.\d+)?)$/);
-      if (!match) return;
-
-      const lastNumber = match[1];
-      const percentValue = String(Number(lastNumber) / 100);
-      display.value = display.value.slice(0, -lastNumber.length) + percentValue;
+      display.value = applyPercentage(display.value);
       justEvaluated = false;
       return;
     }
